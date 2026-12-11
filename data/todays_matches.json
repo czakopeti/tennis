@@ -30,13 +30,13 @@
     "is_tomorrow": false
   },
   {
-    "time": "19:30",
+    "time": "19:40",
     "player1": "Landaluce M.",
     "player2": "Cina F.",
     "seed1": null,
     "seed2": null,
-    "book_odds_home": 1.32,
-    "book_odds_away": 3.31,
+    "book_odds_home": 1.29,
+    "book_odds_away": 3.53,
     "tournament": "Next Gen ATP Finals",
     "surface": "hard",
     "category": "M1000",
@@ -45,13 +45,13 @@
     "is_tomorrow": false
   },
   {
-    "time": "21:00",
+    "time": "21:15",
     "player1": "Blanch D.",
     "player2": "Schwaerzler J.",
     "seed1": null,
     "seed2": null,
     "book_odds_home": 1.57,
-    "book_odds_away": 2.37,
+    "book_odds_away": 2.36,
     "tournament": "Next Gen ATP Finals",
     "surface": "hard",
     "category": "M1000",
