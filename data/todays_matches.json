@@ -11,22 +11,22 @@
     "surface": "hard",
     "category": "M1000",
     "tour": "ATP",
-    "match_date": "2026-12-12",
+    "match_date": "2026-12-13",
     "is_tomorrow": false
   },
   {
-    "time": "21:00",
-    "player1": "Kumstat J.",
-    "player2": "Blanch D.",
+    "time": "21:10",
+    "player1": "Blanch D.",
+    "player2": "Kumstat J.",
     "seed1": null,
     "seed2": null,
-    "book_odds_home": 1.29,
-    "book_odds_away": 3.52,
+    "book_odds_home": 3.53,
+    "book_odds_away": 1.29,
     "tournament": "Next Gen ATP Finals",
     "surface": "hard",
     "category": "M1000",
     "tour": "ATP",
-    "match_date": "2026-12-12",
+    "match_date": "2026-12-13",
     "is_tomorrow": false
   }
 ]
