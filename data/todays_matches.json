@@ -1,17 +1,1 @@
-[
-  {
-    "time": "17:10",
-    "player1": "Landaluce M.",
-    "player2": "Blanch D.",
-    "seed1": null,
-    "seed2": null,
-    "book_odds_home": 1.29,
-    "book_odds_away": 3.53,
-    "tournament": "Next Gen ATP Finals",
-    "surface": "hard",
-    "category": "M1000",
-    "tour": "ATP",
-    "match_date": "2026-12-13",
-    "is_tomorrow": false
-  }
-]
+[]
