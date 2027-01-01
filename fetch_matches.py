@@ -295,7 +295,27 @@ def surface_sanity_warning(name, surf, month):
             % (name, surf, month))
 
 
+# A letoltes es a feldolgozas diagnosztikai uzenetei. A dashboard pirossal
+# kiirja oket, hogy egy NEMA letoltesi hiba ne tudjon elbujni a "ma nincs
+# meccs" uzenet mogott.  (2027-01-01: 581 ezer karakteres oldalak jottek le
+# NULLA torna-fejleccel, mikozben kvalifikacios meccsek voltak — a regi kod
+# errol semmit nem mondott.)
+SCRAPE_WARNINGS = []
+
+
+def _page_title(html):
+    """Az oldal <title>-je — ebbol latszik, ha nem meccslistat kaptunk
+    (pl. Cloudflare ellenorzes, hibaoldal, beleegyezo kepernyo)."""
+    m = re.search(r"<title[^>]*>(.*?)</title>", html or "", re.I | re.S)
+    return re.sub(r"\s+", " ", m.group(1)).strip()[:120] if m else "(nincs title)"
+
+
 def get_html(url):
+    """
+    FONTOS: minden ag kiir valamit. A korabbi valtozat NEMAN esett vissza a
+    requests-re, ha a cloudscraper nem-200-at kapott — igy egy Cloudflare-fal
+    ugy nezett ki, mint egy ures nap.
+    """
     try:
         import cloudscraper
         s = cloudscraper.create_scraper(
@@ -303,10 +323,16 @@ def get_html(url):
         time.sleep(random.uniform(2.0, 4.0))
         r = s.get(url, timeout=30)
         if r.status_code == 200 and len(r.text) > 2000:
-            print("[fetch] cloudscraper OK (%d kar)" % len(r.text))
+            print("[fetch] cloudscraper OK (HTTP %d, %d kar) title=%r"
+                  % (r.status_code, len(r.text), _page_title(r.text)))
             return r.text
+        msg = ("cloudscraper elutasitva: HTTP %d, %d kar, title=%r -> requests fallback"
+               % (r.status_code, len(r.text), _page_title(r.text)))
+        print("[fetch] " + msg)
+        SCRAPE_WARNINGS.append(msg)
     except Exception as e:
-        print("[fetch] cloudscraper: %s" % e)
+        print("[fetch] cloudscraper kivetel: %s -> requests fallback" % e)
+        SCRAPE_WARNINGS.append("cloudscraper kivetel: %s" % e)
     import requests
     h = {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",
@@ -314,6 +340,8 @@ def get_html(url):
         "Referer": "https://www.google.com/",
     }
     r = requests.get(url, headers=h, timeout=30)
+    print("[fetch] requests (HTTP %d, %d kar) title=%r"
+          % (r.status_code, len(r.text), _page_title(r.text)))
     r.raise_for_status()
     return r.text
 
@@ -423,7 +451,22 @@ def scrape_tour(url, tour_map, valid_cats, label):
         print("[fetch_%s] ERROR: %s" % (label, e))
         return []
 
-    soup = BeautifulSoup(html, "lxml")
+    soup     = BeautifulSoup(html, "lxml")
+    all_rows = soup.find_all("tr")
+    n_head   = sum(1 for r in all_rows
+                   if "head" in (r.get("class") or []) and "flags" in (r.get("class") or []))
+    print("[fetch_%s] oldal: %d kar, %d <tr>, %d torna-fejlec, title=%r"
+          % (label, len(html), len(all_rows), n_head, _page_title(html)))
+    # Ez a kulonbseg, amit eddig nem lehetett latni: letoltott oldal VAN,
+    # de nincs benne EGYETLEN torna sem. Valodi szunetnapon a TE akkor is
+    # hoz challenger/ITF fejleceket, tehat a 0 szinte biztosan hibas oldal.
+    if n_head == 0 and len(html) > 50000:
+        msg = ("%s: %d karakteres oldal jott le, de NULLA torna-fejlec van benne "
+               "(title=%r). Ez nem ures nap, hanem valoszinuleg blokkolt vagy "
+               "atszabott oldal — a TOURNAMENT_MAP itt artatlan."
+               % (label, len(html), _page_title(html)))
+        print("     ⚠ " + msg)
+        SCRAPE_WARNINGS.append(msg)
     all_matches = []
     cur_t = cur_s = cur_c = cur_tour = None
     cur_rows = []

@@ -423,6 +423,20 @@ def generate_html(atp_analyses, wta_analyses=None, elo_meta=None, bankroll=1000.
         unknown = sorted(SKIPPED_UNKNOWN)
     except Exception:
         unknown = []
+    try:
+        from fetch_matches import SCRAPE_WARNINGS
+        scrape_warn = list(SCRAPE_WARNINGS)
+    except Exception:
+        scrape_warn = []
+    # A letoltes maga romlott el. Ez FONTOSABB, mint az ures lista: ilyenkor
+    # a "ma nincs meccs" uzenet hazudna.  Ezert legfelulre kerul.
+    if scrape_warn:
+        notice += ('<div style="background:#7f1d1d55;border:1px solid #ef4444;'
+                   'border-radius:9px;padding:.6rem .75rem;font-size:12px;'
+                   'color:#fca5a5;margin-bottom:.4rem"><strong>⛔ LETOLTESI HIBA — '
+                   'a lista NEM megbizhato.</strong><br><span style="font-size:11px">'
+                   '%s</span></div>'
+                   % "<br>".join(w.replace("<", "&lt;") for w in scrape_warn[:6]))
     if not allm:
         notice += ('<div style="background:#7f1d1d33;border:1px solid #ef444480;'
                    'border-radius:9px;padding:.6rem .75rem;font-size:12px;'
