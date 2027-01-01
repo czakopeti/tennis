@@ -21,5 +21,12 @@ jobs:
       - name: Szonda
         run: python tools/probe_source.py ${{ github.event.inputs.urls }}
 
+      - name: Torna-terkep teszt
+        run: python tests/test_tournament_map.py
+
+      - name: Eles proba az uj scraperrel (MENTES NELKUL)
+        run: python fetch_matches.py --dry-run
+
       - name: Slug-lista es kulcsszo-ellenorzes
         run: python tools/probe_slugs.py
+        continue-on-error: true

@@ -19,164 +19,55 @@ from bs4 import BeautifulSoup
 
 ROOT     = Path(__file__).parent
 HIST_DIR = ROOT / "data" / "history"
-BASE     = "https://www.tennisexplorer.com/results/"
+# FORRAS: BetExplorer (2027-01-01 ota; a TennisExplorer megszunt).
+# Ugyanazt a sor-szerkezetet olvassuk, mint a meccslistanal, ezert a
+# feldolgozast a fetch_matches.parse_rows vegzi — egy parser, egy helyen.
+#
+# KORLAT: a lista-oldalak csak a kozelmultat hozzak (nagyjabol tegnaptol),
+# datum szerinti archiv oldal nincs. A napi futas ezt bonven lefedi; egy
+# REGEBBI, kimaradt nap viszont innen nem potolhato — ezt a script kiirja.
 
 sys.path.insert(0, str(ROOT))
 from value_calc import _key   # normalizalt nevkulcs (ekezet/aposztrof nelkul)
+from fetch_matches import (get_html, parse_rows,
+                           BASE_RESULTS_URL, BASE_NEXT_URL)
 
 
 # ══ Letoltes ═════════════════════════════════════════════════════════════
 
-def get_html(url):
-    try:
-        import cloudscraper
-        s = cloudscraper.create_scraper(
-            browser={"browser": "chrome", "platform": "windows", "mobile": False})
-        time.sleep(random.uniform(2.0, 4.0))
-        r = s.get(url, timeout=30)
-        if r.status_code == 200 and len(r.text) > 2000:
-            print("[results] cloudscraper OK (%d kar)" % len(r.text))
-            return r.text
-    except Exception as e:
-        print("[results] cloudscraper: %s" % e)
-    import requests
-    h = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-                       "AppleWebKit/537.36 Chrome/124.0.0.0 Safari/537.36",
-         "Referer": "https://www.google.com/"}
-    r = requests.get(url, headers=h, timeout=30)
-    r.raise_for_status()
-    return r.text
-
-
-# ══ Parse ════════════════════════════════════════════════════════════════
-
-def _player_name(row):
-    bad = ["live stream", "bet365", "unibet", "1xbet", "bwin", "eurosport"]
-    for a in row.find_all("a"):
-        if "/player/" in a.get("href", ""):
-            n = re.sub(r"\s+", " ", a.get_text(strip=True)).strip()
-            if n and len(n) > 3 and not any(b in n.lower() for b in bad):
-                return n
-    return None
-
-
-def _numeric_cells(row):
+def fetch_rows():
     """
-    Szett- es jatekszamok kinyerese egy sorbol.
-    Kihagyja: idopont (19:20), oddsok (1.72), ures cellak.
-    Kezeli: tiebreak felso index (<sup>) -> csak az alapszam.
+    Lehuzza a BetExplorer eredmeny- es kovetkezo-meccs oldalat, es visszaadja
+    a lezart meccsek sorait.  A ket oldal atfed, ezert egyben kezeljuk oket.
     """
-    out = []
-    for td in row.find_all("td"):
-        raw = td.get_text(strip=True)
-        if not raw:
-            continue
-        if re.match(r"^\d{1,2}:\d{2}$", raw):      # idopont
-            continue
-        if "." in raw or "," in raw:               # odds
-            continue
-        # tiebreak: a <sup> tartalmat levagjuk
-        sup = td.find("sup")
-        if sup:
-            sup_txt = sup.get_text(strip=True)
-            if sup_txt and raw.endswith(sup_txt):
-                raw = raw[: -len(sup_txt)]
-        if re.match(r"^\d{1,2}$", raw):
-            out.append(int(raw))
-    return out
-
-
-def parse_results(html):
-    """
-    Visszaad: [{player1, player2, sets1, sets2, score, winner}, ...]
-    """
-    soup    = BeautifulSoup(html, "lxml")
-    rows    = soup.find_all("tr")
-    matches = []
-    cur_tournament = ""
-
-    i = 0
-    while i < len(rows):
-        row     = rows[i]
-        classes = set(row.get("class", []))
-
-        if "head" in classes and "flags" in classes:
-            lnk = row.find("a")
-            cur_tournament = re.sub(
-                r"\s+", " ",
-                (lnk.get_text(strip=True) if lnk else row.get_text(strip=True))).strip()
-            cur_tournament = re.split(r"\s+S\s+\d", cur_tournament)[0].strip()
-            i += 1
-            continue
-
-        if classes & {"month"}:
-            i += 1
-            continue
-
-        if "bott" in classes:
-            p1 = _player_name(row)
-            if not p1:
-                i += 1
-                continue
-            nums1 = _numeric_cells(row)
-
-            p2, nums2 = None, []
-            j = i + 1
-            while j < min(i + 5, len(rows)):
-                cj = set(rows[j].get("class", []))
-                if cj & {"head", "month", "flags"}:
-                    break
-                cand = _player_name(rows[j])
-                if cand:
-                    p2    = cand
-                    nums2 = _numeric_cells(rows[j])
-                    i     = j + 1
-                    break
-                j += 1
-            else:
-                i += 1
-                continue
-
-            if not p2 or not nums1 or not nums2:
-                continue
-
-            sets1, sets2 = nums1[0], nums2[0]
-            games1, games2 = nums1[1:], nums2[1:]
-            n = min(len(games1), len(games2))
-            score = " ".join("%d-%d" % (games1[k], games2[k]) for k in range(n))
-
-            if sets1 == sets2:
-                winner = None          # feladas / felbeszakadas
-            else:
-                winner = 1 if sets1 > sets2 else 2
-
-            matches.append({
-                "tournament": cur_tournament,
-                "player1": p1, "player2": p2,
-                "sets1": sets1, "sets2": sets2,
-                "score": score, "winner": winner,
-            })
-        else:
-            i += 1
-
-    return matches
-
-
-def fetch_day(date_str):
-    """date_str: 'YYYY-MM-DD'. Visszaad ATP+WTA eredmenylistat."""
-    y, mth, d = date_str.split("-")
-    qs  = "year=%s&month=%s&day=%s" % (y, mth, d)
-    out = []
-    for typ in ("atp-single", "wta-single"):
-        url = "%s?type=%s&%s" % (BASE, typ, qs)
+    rows = []
+    for url, label in ((BASE_RESULTS_URL, "results"), (BASE_NEXT_URL, "next")):
         print("\n[results] %s" % url)
         try:
-            res = parse_results(get_html(url))
-            print("[results] %s: %d meccs" % (typ, len(res)))
-            out.extend(res)
+            html = get_html(url)
         except Exception as e:
-            print("[results] %s HIBA: %s" % (typ, e))
-    return out
+            print("[results] HIBA: %s" % e)
+            continue
+        parsed, _ = parse_rows(html, label)
+        rows.extend(parsed)
+    # csak a lezart, egyertelmu eredmenyu sorok erdekesek
+    done = [r for r in rows if r.get("winner") or r.get("sets")]
+    print("[results] %d sor, ebbol %d lezart" % (len(rows), len(done)))
+    return done
+
+
+def index_results(rows):
+    """
+    (kulcs1, kulcs2) -> (sor, forditott?)  — mindket sorrendben.
+    A datumot is eltaroljuk, hogy a megfelelo naphoz parositsunk.
+    """
+    index = {}
+    for r in rows:
+        k1, k2 = _key(r["player1"]), _key(r["player2"])
+        d = r["dt"].strftime("%Y-%m-%d")
+        index[(d, k1, k2)] = (r, False)
+        index[(d, k2, k1)] = (r, True)
+    return index
 
 
 # ══ Osszefuzes a pillanatkeppel ══════════════════════════════════════════
@@ -202,17 +93,10 @@ def merge_into_history(date_str):
 
     print("[merge] %s — %d/%d meccs var eredmenyre"
           % (date_str, len(pending), len(rows)))
-    results = fetch_day(date_str)
-    if not results:
+    index = index_results(fetch_rows())
+    if not index:
         print("[merge] Nincs eredmeny adat")
         return False
-
-    # index: (kulcs1, kulcs2) -> eredmeny
-    index = {}
-    for r in results:
-        k1, k2 = _key(r["player1"]), _key(r["player2"])
-        index[(k1, k2)] = (r, False)   # False = nem forditott
-        index[(k2, k1)] = (r, True)    # True  = forditott sorrend
 
     matched = 0
     for m in rows:
@@ -220,27 +104,35 @@ def merge_into_history(date_str):
             matched += 1
             continue
         k1, k2 = _key(m.get("player1", "")), _key(m.get("player2", ""))
-        hit = index.get((k1, k2))
+        hit = index.get((date_str, k1, k2))
         if not hit:
             continue
         r, flipped = hit
-        if r["winner"] is None:
-            m["winner"] = None
-            m["score"]  = r["score"]
+        sets = r.get("sets")
+        if not sets or sets[0] == sets[1]:
+            # feladas / felbeszakadas: nincs ervenyes szettarany
+            m["winner"]  = None
+            m["score"]   = r.get("score")
             m["retired"] = True
             continue
-        w = r["winner"]
+        w = 1 if sets[0] > sets[1] else 2
         if flipped:
             w = 1 if w == 2 else 2
-            m["sets"]  = [r["sets2"], r["sets1"]]
+            m["sets"]  = [sets[1], sets[0]]
             m["score"] = " ".join(
-                "-".join(reversed(s.split("-"))) for s in r["score"].split() if "-" in s)
+                "-".join(reversed(x.split("-"))) for x in (r.get("score") or "").split()
+                if "-" in x) or None
         else:
-            m["sets"]  = [r["sets1"], r["sets2"]]
-            m["score"] = r["score"]
-        m["winner"] = w
+            m["sets"]  = list(sets)
+            m["score"] = r.get("score")
+        m["winner"]  = w
         m["retired"] = False
         matched += 1
+
+    if matched == len(rows) - len(pending):
+        print("[merge] %s — a lista-oldalak nem hoztak eredmenyt erre a napra "
+              "(valoszinuleg tul regi; datum szerinti archiv oldal nincs)"
+              % date_str)
 
     snap["results_fetched_at"] = datetime.now(timezone.utc).isoformat()
     snap["matched"] = matched
