@@ -1,5 +1,6 @@
 {
   "date": "2026-12-09",
+  "matched": 4,
   "matches": [
     {
       "badge1": null,
@@ -38,9 +39,14 @@
       "rank1": 135,
       "rank2": 453,
       "rank_ratio": 3.356,
+      "retired": false,
       "score": "2-4 2-4 4-1 4-3 4-3",
       "seed1": null,
       "seed2": null,
+      "sets": [
+        3,
+        2
+      ],
       "sigs1": [],
       "sigs2": [],
       "ss1": 8,
@@ -49,17 +55,12 @@
       "surf_elo1": 1570.7,
       "surf_elo2": 1201.6,
       "surface": "hard",
-      "test_pool": false,
+      "test_pool": true,
       "time": "14:10",
       "time_unknown": null,
       "tour": "ATP",
       "tournament": "Next Gen ATP Finals",
-      "winner": 1,
-      "sets": [
-        3,
-        2
-      ],
-      "retired": false
+      "winner": 1
     },
     {
       "badge1": null,
@@ -98,9 +99,14 @@
       "rank1": 163,
       "rank2": 139,
       "rank_ratio": 1.173,
+      "retired": false,
       "score": "4-1 4-1 4-1",
       "seed1": null,
       "seed2": null,
+      "sets": [
+        3,
+        0
+      ],
       "sigs1": [],
       "sigs2": [],
       "ss1": 2,
@@ -109,17 +115,12 @@
       "surf_elo1": 1570.2,
       "surf_elo2": 1663.6,
       "surface": "hard",
-      "test_pool": false,
+      "test_pool": true,
       "time": "16:50",
       "time_unknown": null,
       "tour": "ATP",
       "tournament": "Next Gen ATP Finals",
-      "winner": 1,
-      "sets": [
-        3,
-        0
-      ],
-      "retired": false
+      "winner": 1
     },
     {
       "badge1": null,
@@ -158,9 +159,14 @@
       "rank1": 150,
       "rank2": 142,
       "rank_ratio": 1.056,
+      "retired": false,
       "score": "2-4 4-2 4-2 4-3",
       "seed1": null,
       "seed2": null,
+      "sets": [
+        3,
+        1
+      ],
       "sigs1": [],
       "sigs2": [],
       "ss1": 7,
@@ -169,17 +175,12 @@
       "surf_elo1": 1535.4,
       "surf_elo2": 1596.9,
       "surface": "hard",
-      "test_pool": false,
+      "test_pool": true,
       "time": "19:40",
       "time_unknown": null,
       "tour": "ATP",
       "tournament": "Next Gen ATP Finals",
-      "winner": 1,
-      "sets": [
-        3,
-        1
-      ],
-      "retired": false
+      "winner": 1
     },
     {
       "badge1": null,
@@ -218,9 +219,14 @@
       "rank1": 71,
       "rank2": 169,
       "rank_ratio": 2.38,
+      "retired": false,
       "score": "4-1 4-2 4-2",
       "seed1": null,
       "seed2": null,
+      "sets": [
+        3,
+        0
+      ],
       "sigs1": [],
       "sigs2": [],
       "ss1": 5,
@@ -229,20 +235,14 @@
       "surf_elo1": 1600.1,
       "surf_elo2": 1432.9,
       "surface": "hard",
-      "test_pool": false,
+      "test_pool": true,
       "time": "21:35",
       "time_unknown": null,
       "tour": "ATP",
       "tournament": "Next Gen ATP Finals",
-      "winner": 1,
-      "sets": [
-        3,
-        0
-      ],
-      "retired": false
+      "winner": 1
     }
   ],
   "results_fetched_at": "2026-12-11T18:11:08.369808+00:00",
-  "matched": 4,
   "total": 4
 }

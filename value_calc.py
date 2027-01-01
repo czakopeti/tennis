@@ -38,12 +38,18 @@ BADGE_META = {
 BADGE_ORDER = ["szuper", "alap"]   # legerosebb elol
 
 # ── Teszt-medence ─────────────────────────────────────────────────────────
-# Az ATP 250-es tornak NEM reszei annak a populacionak, amin a szabaly
+# Az ATP/WTA 250-es tornak NEM reszei annak a populacionak, amin a szabaly
 # szuletett (GS / M1000 / 500).  Ott gyengebb a mezony es kevesebb meccsbol
 # keszul a jatekosok Elo-ja, tehat a modellunk varhatoan pontatlanabb.
 # A badge megjelenik rajtuk, de TESZT jelolessel, es kulon merjuk.
 # Amig nincs sajat mintajuk, NEM fogadando.
-TEST_CATEGORIES = {"A250", "W250", "WFINALS"}
+#
+# A ket ev vegi 8 fos torna (ATP Finals = AFINALS, WTA Finals = WFINALS)
+# AZONOS elbiralas ala esik: kormerkozes tet nelkuli meccsekkel, tehat mas
+# populacio, mint a kieseses tornak — es a badge ranking-logikaja a top-10-en
+# belul ertelmezhetetlen (a piac elhajlasat #200-ig terjedo mezonyon mertuk).
+# Ez a lista az EGYETLEN forras: a fetch_matches.py innen importalja.
+TEST_CATEGORIES = {"A250", "W250", "WFINALS", "AFINALS"}
 
 
 def is_test_pool(category):

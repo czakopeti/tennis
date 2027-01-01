@@ -8,11 +8,40 @@ OUTPUT_PATH = Path(__file__).parent / "data" / "todays_matches.json"
 # Holnapi meccsek eddig az orain szamitanak "hajnalinak" (helyi ido, TE megjelenites)
 EARLY_CUTOFF_HOUR = 6
 
+# ══════════════════════════════════════════════════════════════════════════
+# TORNA-TERKEP — felulvizsgalva a 2027-es naptarra: 2027-01-01.
+#
+# Forras: ATP es WTA hivatalos 2027-es naptara, KET fuggetlen forrasbol
+# egyeztetve (ATP: atptour.com kozlemeny + tennistourcalendar.com;
+# WTA: Wikipedia "2027 WTA Tour" + tennismajors.com osszesito).
+#
+# MIT JELENT A KET MEZO:
+#   boritas  -> EZ MEGY A MODELLBE.  A surf_elo (cElo/gElo/hElo) valasztasat
+#               dönti el, tehat rossz boritas = csendben rossz valoszinuseg,
+#               rossz fair odds es rossz badge.  Ez a veszelyes mezo.
+#   kategoria-> csak azt dönti el, hogy ELES vagy TESZT medencebe kerul a
+#               meccs; a valoszinuseget nem befolyasolja.
+#
+# TENNISEXPLORER NEVKONVENCIO (sajat scrape-bol igazolva, 2026):
+#   - PUSZTA VAROSNEV: "Paris", "Vienna", "Basel", "Almaty", "Lyon"
+#   - neha zarojeles tolda: "Tokyo (Japan Open)"
+#   - noi esemeny: " WTA" utotag, olykor sorszammal: "Chennai WTA",
+#     "Guadalajara 2 WTA", "Masters Cup WTA"
+#   - ev vegi ATP torna: "Masters Cup"  (NEM "Nitto ATP Finals"!)
+#   Ezert minden kulcsszo a VAROSNEVRE (vagy a TE altal hasznalt cimre) megy,
+#   nem a hivatalos szponzori tornacimre.
+#
+# A KOVETKEZO FELULVIZSGALAT: 2028 januar, szezonkezdes elott.
+# ══════════════════════════════════════════════════════════════════════════
+
 ATP_MAP = [
+    # ── Grand Slam ───────────────────────────────────────────────────────
     (["australian open","melbourne"],          "hard",  "GS",    "ATP"),
     (["roland garros","french open"],          "clay",  "GS",    "ATP"),
     (["wimbledon"],                            "grass", "GS",    "ATP"),
     (["us open","flushing"],                   "hard",  "GS",    "ATP"),
+
+    # ── Masters 1000 (9) ─────────────────────────────────────────────────
     (["indian wells"],                         "hard",  "M1000", "ATP"),
     (["miami"],                                "hard",  "M1000", "ATP"),
     (["monte carlo","monte-carlo"],            "clay",  "M1000", "ATP"),
@@ -21,53 +50,99 @@ ATP_MAP = [
     (["canada","toronto","montreal"],          "hard",  "M1000", "ATP"),
     (["cincinnati"],                           "hard",  "M1000", "ATP"),
     (["shanghai"],                             "hard",  "M1000", "ATP"),
-    # FIGYELEM: a TennisExplorer a varos NEVET hasznalja ("Paris", "Vienna",
-    # "Basel", "Shanghai"...), nem a hivatalos tornacimet. A "paris masters"
-    # es "paris-bercy" kulcsszo ezert SOHA nem illeszkedett, es a Paris
-    # Masters teljes hete kimaradt a listabol.
-    # A puszta "paris" biztonsagos, mert a Roland Garros a terkepen ELOBB
-    # szerepel ("roland garros" / "french open"), es a classify() az elso
-    # talalatot adja vissza — a salakos GS tehat nem eshet ide.
-    (["paris","paris-bercy"],                  "hard",  "M1000", "ATP"),
-    (["nitto","atp finals","turin"],           "hard",  "M1000", "ATP"),
-    (["rotterdam"],                            "hard",  "A500",  "ATP"),
+    # A TE "Paris"-t ir, nem "Paris Masters"-t — emiatt esett ki a torna egy
+    # teljes hetre 2026 novembereben. A puszta "paris" biztonsagos, mert a
+    # Roland Garros ELOBB all a listaban, es a classify() az elso talalatot
+    # adja vissza, tehat a salakos GS nem eshet ide.
+    (["paris","paris-bercy"],                  "hard",  "M1000", "ATP"),   # fedett
+
+    # ── ATP 500 (16) ─────────────────────────────────────────────────────
+    (["rotterdam"],                            "hard",  "A500",  "ATP"),   # fedett
+    (["dallas"],                               "hard",  "A500",  "ATP"),   # fedett
     (["qatar open","doha"],                    "hard",  "A500",  "ATP"),
-    (["dubai"],                                "hard",  "A500",  "ATP"),
     (["rio open","rio de janeiro"],            "clay",  "A500",  "ATP"),
     (["acapulco","abierto mexicano"],          "hard",  "A500",  "ATP"),
+    (["dubai"],                                "hard",  "A500",  "ATP"),
     (["barcelona"],                            "clay",  "A500",  "ATP"),
     (["munich","bmw open"],                    "clay",  "A500",  "ATP"),
     (["hamburg"],                              "clay",  "A500",  "ATP"),
     (["halle","terra wortmann"],               "grass", "A500",  "ATP"),
-    (["queens","queen's"],                     "grass", "A500",  "ATP"),
+    # Queen's: a TE varosnevet hasznal, tehat valoszinuleg "London". A
+    # "london" kulcsszo a WIMBLEDON UTAN all, igy a GS nem eshet ide; es ha
+    # megis elcsusznank, mindketto FU es mindketto eles medence, tehat a
+    # modell szamat nem rontja el — csak a kategoriat.
+    (["queens","queen's","london","hsbc"],     "grass", "A500",  "ATP"),
     (["washington","citi open"],               "hard",  "A500",  "ATP"),
+    (["tokyo","rakuten","japan open"],         "hard",  "A500",  "ATP"),
     (["beijing","china open"],                 "hard",  "A500",  "ATP"),
-    (["tokyo","rakuten"],                      "hard",  "A500",  "ATP"),
     (["vienna","erste bank"],                  "hard",  "A500",  "ATP"),   # fedett
     (["basel"],                                "hard",  "A500",  "ATP"),   # fedett
-    (["dallas"],                               "hard",  "A500",  "ATP"),   # fedett
 
-    # ══ ATP 250 — TESZT MEDENCE ══════════════════════════════════════════
+    # ══ ATP 250 — TESZT MEDENCE (teljes 2027-es naptar) ══════════════════
     # Ezek NEM reszei annak a populacionak, amin a szabalyt mertuk
-    # (az GS / M1000 / 500 volt).  Azert gyujtjuk oket, hogy legyen sajat
+    # (az GS / M1000 / 500 volt). Azert gyujtjuk oket, hogy legyen sajat
     # mintajuk; a badge rajtuk "TESZT" jelolest kap es KULON merjuk.
     # Amig nincs eleg adatuk, NEM fogadando.
-    #
-    # A 2026-os szezon hatralevo 250-esei (mind FEDETT KEMENY):
-    (["almaty"],                               "hard",  "A250",  "ATP"),
-    (["lyon","auvergne"],                      "hard",  "A250",  "ATP"),
-    (["brussels","european open"],             "hard",  "A250",  "ATP"),
-    (["stockholm"],                            "hard",  "A250",  "ATP"),
-    # FIGYELEM: a januari szezonkezdes elott ezt a listat frissiteni kell —
-    # a 250-es naptar evente valtozik (lasd Lyon: 2024-ig salak, 2026-tol
-    # fedett kemeny).  Rossz boritas = rossz Elo = rossz badge.
+    # (jan) ausztral szezonkezdes — mind szabadteri kemeny
+    (["brisbane"],                             "hard",  "A250",  "ATP"),
+    (["hong kong"],                            "hard",  "A250",  "ATP"),
+    (["adelaide"],                             "hard",  "A250",  "ATP"),
+    (["auckland","asb classic"],               "hard",  "A250",  "ATP"),
+    # (feb)
+    (["montpellier","occitanie"],              "hard",  "A250",  "ATP"),   # fedett
+    (["buenos aires","argentina open"],        "clay",  "A250",  "ATP"),
+    (["delray beach"],                         "hard",  "A250",  "ATP"),
+    (["santiago","chile open"],                "clay",  "A250",  "ATP"),
+    # (marc)
+    (["bucharest","tiriac"],                   "clay",  "A250",  "ATP"),
+    (["houston"],                              "clay",  "A250",  "ATP"),
+    (["marrakech","hassan"],                   "clay",  "A250",  "ATP"),
+    # (maj)
+    (["geneva","geneve"],                      "clay",  "A250",  "ATP"),
+    # (jun) fuves elokeszuletek
+    (["s-hertogenbosch","hertogenbosch","libema"], "grass", "A250", "ATP"),
+    (["stuttgart","boss open"],                "grass", "A250",  "ATP"),
+    (["mallorca"],                             "grass", "A250",  "ATP"),
+    (["eastbourne"],                           "grass", "A250",  "ATP"),
+    # (jul) salakos nyar
+    (["bastad","bastad","nordea"],             "clay",  "A250",  "ATP"),
+    (["gstaad"],                               "clay",  "A250",  "ATP"),
+    (["umag"],                                 "clay",  "A250",  "ATP"),
+    (["kitzb"],                                "clay",  "A250",  "ATP"),   # Kitzbuhel/Kitzbühel
+    (["estoril"],                              "clay",  "A250",  "ATP"),
+    (["los cabos"],                            "hard",  "A250",  "ATP"),
+    # (aug)
+    (["winston"],                              "hard",  "A250",  "ATP"),
+    # (szept) azsiai swing
+    (["chengdu"],                              "hard",  "A250",  "ATP"),
+    (["hangzhou"],                             "hard",  "A250",  "ATP"),
+    # (okt-nov) fedett europai szezon
+    (["almaty"],                               "hard",  "A250",  "ATP"),   # fedett
+    (["stockholm"],                            "hard",  "A250",  "ATP"),   # fedett
+    # Lyon: 2024-ig SALAK, 2026-tol FEDETT KEMENY es oktoberbe kerult.
+    # A 2026-os hiba iskolapeldaja — a terkep meg salakot mondott, a modell
+    # cElo-val szamolt hElo helyett.
+    (["lyon","auvergne"],                      "hard",  "A250",  "ATP"),   # fedett
+    (["brussels","european open"],             "hard",  "A250",  "ATP"),   # fedett
+
+    # ══ ATP Finals (Torino) — TESZT MEDENCE ══════════════════════════════
+    # A TE neve "Masters Cup" (a "Nitto ATP Finals" / "Turin" kulcsszo SOHA
+    # nem illeszkedett, ezert a 2026-os ATP Finals teljes hete kimaradt).
+    # Teszt-medenceben, a WTA Finals-szal AZONOS elbiralas alatt: 8 fos
+    # kormerkozes, tet nelkuli meccsekkel — mas populacio, mint a kieseses
+    # tornak, es a badge ranking-logikaja a top-10-en belul ertelmezhetetlen
+    # (a piac elhajlasat #200-ig terjedo mezonyon mertuk, nem top-10-en).
+    (["masters cup"],                          "hard",  "AFINALS", "ATP"),
 ]
 
 WTA_MAP = [
+    # ── Grand Slam ───────────────────────────────────────────────────────
     (["australian open","melbourne"],          "hard",  "GS",    "WTA"),
     (["roland garros","french open"],          "clay",  "GS",    "WTA"),
     (["wimbledon"],                            "grass", "GS",    "WTA"),
     (["us open","flushing"],                   "hard",  "GS",    "WTA"),
+
+    # ── WTA 1000 (10) ────────────────────────────────────────────────────
     (["qatar open","doha"],                    "hard",  "W1000", "WTA"),
     (["dubai tennis"],                         "hard",  "W1000", "WTA"),
     (["indian wells"],                         "hard",  "W1000", "WTA"),
@@ -78,54 +153,97 @@ WTA_MAP = [
     (["cincinnati"],                           "hard",  "W1000", "WTA"),
     (["china open","beijing"],                 "hard",  "W1000", "WTA"),
     (["wuhan"],                                "hard",  "W1000", "WTA"),
-    (["brisbane"],                             "hard",  "W500",  "WTA"),
-    (["abu dhabi"],                            "hard",  "W500",  "WTA"),
-    (["charleston"],                           "clay",  "W500",  "WTA"),
-    (["stuttgart"],                            "clay",  "W500",  "WTA"),
-    (["berlin"],                               "grass", "W500",  "WTA"),
-    (["strasbourg","internationaux de strasbourg"], "clay", "W500", "WTA"),
-    (["bad homburg"],                          "grass", "W500",  "WTA"),
-    (["hamburg"],                              "clay",  "W500",  "WTA"),
-    (["washington"],                           "hard",  "W500",  "WTA"),
-    (["linz"],                                 "hard",  "W500",  "WTA"),   # fedett
-    (["guadalajara"],                          "hard",  "W500",  "WTA"),
-    # Korabban hianyzo WTA 500-asok — ugyanaz a populacio, amin a szabalyt
-    # mertuk, csak eddig kimaradtak a terkeprol (mind szabadteri kemeny):
-    (["tokyo","toray","pan pacific"],          "hard",  "W500",  "WTA"),
-    (["seoul","korea open"],                   "hard",  "W500",  "WTA"),
-    (["ningbo"],                               "hard",  "W500",  "WTA"),
-    (["monterrey"],                            "hard",  "W500",  "WTA"),
-    (["adelaide"],                             "hard",  "W500",  "WTA"),
 
-    # ══ WTA 250 — TESZT MEDENCE (2026-os szezon hatralevo resze) ═════════
+    # ── WTA 500 (17) ─────────────────────────────────────────────────────
+    (["brisbane"],                             "hard",  "W500",  "WTA"),
+    (["adelaide"],                             "hard",  "W500",  "WTA"),
+    (["abu dhabi"],                            "hard",  "W500",  "WTA"),
+    (["merida","mérida"],                      "hard",  "W500",  "WTA"),
+    (["charleston"],                           "clay",  "W500",  "WTA"),   # zold salak
+    # LINZ: 2026-tol FEDETT SALAK (korabban fedett kemeny) es aprilisba
+    # kerult. A terkep 2026 egesz evben "hard"-ot mondott — pont a Lyon-fele
+    # csendes hiba, csak a noi oldalon es ELES medenceben.
+    (["linz"],                                 "clay",  "W500",  "WTA"),   # fedett salak
+    (["stuttgart"],                            "clay",  "W500",  "WTA"),   # fedett salak
+    (["strasbourg"],                           "clay",  "W500",  "WTA"),
+    # Queen's (2025 ota noi 500-as is). A "london" kulcsszo a WIMBLEDON
+    # UTAN all, igy a GS nem eshet ide.
+    (["queens","queen's","london"],            "grass", "W500",  "WTA"),
+    (["berlin"],                               "grass", "W500",  "WTA"),
+    (["bad homburg"],                          "grass", "W500",  "WTA"),
+    (["washington"],                           "hard",  "W500",  "WTA"),
+    (["monterrey"],                            "hard",  "W500",  "WTA"),
+    (["guadalajara"],                          "hard",  "W500",  "WTA"),
+    (["singapore"],                            "hard",  "W500",  "WTA"),   # fedett
+    (["ningbo"],                               "hard",  "W500",  "WTA"),
+    (["tokyo","toray","pan pacific"],          "hard",  "W500",  "WTA"),
+
+    # ══ WTA 250 — TESZT MEDENCE (teljes 2027-es naptar) ══════════════════
     # Ugyanaz a logika, mint az ATP 250-eseknel: NEM reszei annak a
     # populacionak, amin a szabaly szuletett, ezert "TESZT" jelolest kapnak
     # es kulon merjuk oket. Amig nincs sajat mintajuk, NEM fogadando.
-    # Mind szabadteri kemeny, 2026. nov 2-8:
-    (["chennai"],                              "hard",  "W250",  "WTA"),
+    # (jan)
+    (["auckland"],                             "hard",  "W250",  "WTA"),
+    (["hobart"],                               "hard",  "W250",  "WTA"),
+    # (feb)
+    (["ostrava"],                              "hard",  "W250",  "WTA"),   # fedett
+    (["cluj","transylvania"],                  "hard",  "W250",  "WTA"),   # fedett
+    (["austin","atx"],                         "hard",  "W250",  "WTA"),
+    # (marc-apr)
+    (["bogota","bogotá","colsanitas"],         "clay",  "W250",  "WTA"),
+    (["rouen"],                                "clay",  "W250",  "WTA"),   # fedett salak
+    (["rabat","morocco"],                      "clay",  "W250",  "WTA"),
+    # (jun) fu
+    (["s-hertogenbosch","hertogenbosch","libema"], "grass", "W250", "WTA"),
+    (["nottingham"],                           "grass", "W250",  "WTA"),
+    (["eastbourne"],                           "grass", "W250",  "WTA"),
+    # (jul) — a HAMBURG 2027-tol 250-es (korabban 500), ezert atkerult a
+    # teszt-medencebe. A boritas valtozatlanul salak.
+    (["hamburg"],                              "clay",  "W250",  "WTA"),
+    (["athens"],                               "hard",  "W250",  "WTA"),
+    (["prague"],                               "hard",  "W250",  "WTA"),
+    (["iasi","iași"],                          "clay",  "W250",  "WTA"),
+    (["memphis"],                              "hard",  "W250",  "WTA"),
+    # (szept) — a SZEUL (Korea Open) 2027-tol 250-es (korabban 500).
+    (["sao paulo","são paulo","sp open"],      "hard",  "W250",  "WTA"),
+    (["seoul","korea open"],                   "hard",  "W250",  "WTA"),
+    # (okt)
+    (["osaka","japan open"],                   "hard",  "W250",  "WTA"),
+    (["guangzhou"],                            "hard",  "W250",  "WTA"),
+    # (nov)
     (["hong kong"],                            "hard",  "W250",  "WTA"),
-    (["jiangxi","jiujiang"],                   "hard",  "W250",  "WTA"),
-    # WTA Finals (Rijad, nov 9-15, FEDETT kemeny) — a TennisExplorer
-    # "Masters Cup WTA" neven hozza. Szinten teszt-medenceben: 8 fos
-    # kormerkozes, ahol elofordulnak tet nelkuli meccsek, tehat mas
-    # populacio, mint a kieseses tornak.
+    (["manila","philippine"],                  "hard",  "W250",  "WTA"),
+
+    # ══ WTA Finals — TESZT MEDENCE ═══════════════════════════════════════
+    # 2027: Charlotte (USA), nov 8. heten, FEDETT kemeny. A TE "Masters Cup
+    # WTA" neven hozza, tehat a varos valtozasa a kulcsszot nem erinti.
+    # Ugyanaz az elbiralas, mint az ATP Finals-nal (8 fos kormerkozes).
     (["masters cup"],                          "hard",  "WFINALS", "WTA"),
-    # FIGYELEM: ez a lista a 2026-os szezon vegeig szol. Januarban a teljes
-    # torna-terkepet felul kell vizsgalni (a naptar evente valtozik).
 ]
 
-ATP_VALID = {"GS", "M1000", "A500", "A250"}
+# ── Kategoria-halmazok ────────────────────────────────────────────────────
+ATP_VALID = {"GS", "M1000", "A500", "A250", "AFINALS"}
 WTA_VALID = {"GS", "W1000", "W500", "W250", "WFINALS"}
 
 # Teszt-medence: ezekre a kategoriakra kulon jeloles kerul, es KULON merjuk.
 # A validalt szabaly NEM ezen a populacion szuletett.
-TEST_CATEGORIES = {"A250", "W250", "WFINALS"}
+# EGY forrasbol jon (value_calc), hogy a ket helyen tarolt lista ne tudjon
+# csendben szetcsuszni — korabban itt is es ott is kezzel volt karbantartva.
+from value_calc import TEST_CATEGORIES   # noqa: E402
+
 EXCLUDE   = ["challenger","futures","utr","itf","satellite","125","doubles",
              "h2h","main tournaments","lower level","motuwethfr","wta elite",
              # Csapatversenyek: mas dinamika (nincs ranglista-tet, kapitany
              # valogat, idonkent erdektelen meccsek) — a modell ezekre nem all.
              "davis cup","united cup","laver cup","billie jean king cup",
-             "hopman cup","atp cup"]
+             "hopman cup","atp cup",
+             # Next Gen ATP Finals: 21 ev alattiak, RÖVIDITETT pontozas
+             # (4 nyert jatek = szett, no-ad) — az Elo-bol szamolt
+             # valoszinuseg itt strukturalisan rossz. 2026 decembereben 17
+             # meccse CSENDBEN az ELES M1000 medencebe esett, mert az
+             # "atp finals" kulcsszo beleillett a nevebe.
+             "next gen"]
+
 
 # A /matches/ vegpont a jovobeli datumot FIGYELMEN KIVUL hagyja (mai napra iranyit at).
 # Jovobeli napokra a TennisExplorer sajat navigacioja a /next/ vegpontot hasznalja.

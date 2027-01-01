@@ -1,5 +1,6 @@
 {
   "date": "2026-11-10",
+  "matched": 9,
   "matches": [
     {
       "badge1": null,
@@ -38,9 +39,14 @@
       "rank1": 107,
       "rank2": 61,
       "rank_ratio": 1.754,
+      "retired": false,
       "score": "6-1 6-3",
       "seed1": null,
       "seed2": null,
+      "sets": [
+        2,
+        0
+      ],
       "sigs1": [],
       "sigs2": [],
       "ss1": 3,
@@ -54,12 +60,7 @@
       "time_unknown": null,
       "tour": "ATP",
       "tournament": "Stockholm",
-      "winner": 1,
-      "sets": [
-        2,
-        0
-      ],
-      "retired": false
+      "winner": 1
     },
     {
       "badge1": null,
@@ -98,9 +99,14 @@
       "rank1": 35,
       "rank2": 54,
       "rank_ratio": 1.543,
+      "retired": false,
       "score": "6-3 6-2",
       "seed1": 6,
       "seed2": null,
+      "sets": [
+        2,
+        0
+      ],
       "sigs1": [],
       "sigs2": [],
       "ss1": 8,
@@ -114,12 +120,7 @@
       "time_unknown": null,
       "tour": "ATP",
       "tournament": "Stockholm",
-      "winner": 1,
-      "sets": [
-        2,
-        0
-      ],
-      "retired": false
+      "winner": 1
     },
     {
       "badge1": null,
@@ -158,9 +159,14 @@
       "rank1": 115,
       "rank2": 45,
       "rank_ratio": 2.556,
+      "retired": false,
       "score": "6-4 7-6",
       "seed1": null,
       "seed2": null,
+      "sets": [
+        2,
+        0
+      ],
       "sigs1": [],
       "sigs2": [],
       "ss1": 7,
@@ -174,12 +180,7 @@
       "time_unknown": null,
       "tour": "ATP",
       "tournament": "Stockholm",
-      "winner": 1,
-      "sets": [
-        2,
-        0
-      ],
-      "retired": false
+      "winner": 1
     },
     {
       "badge1": null,
@@ -218,9 +219,14 @@
       "rank1": 51,
       "rank2": 29,
       "rank_ratio": 1.759,
+      "retired": false,
       "score": "",
       "seed1": null,
       "seed2": 5,
+      "sets": [
+        1,
+        0
+      ],
       "sigs1": [],
       "sigs2": [],
       "ss1": 3,
@@ -234,12 +240,7 @@
       "time_unknown": null,
       "tour": "ATP",
       "tournament": "Stockholm",
-      "winner": 1,
-      "sets": [
-        1,
-        0
-      ],
-      "retired": false
+      "winner": 1
     },
     {
       "badge1": "alap",
@@ -248,11 +249,11 @@
       "badge1_rkr": 1.103,
       "badge1_seen": "2026-11-09T23:28Z",
       "badge1_sodds": null,
-      "badge2": "alap",
-      "badge2_live": false,
-      "badge2_odds": 2.7,
-      "badge2_rkr": 1.103,
-      "badge2_seen": "2026-11-09T23:28Z",
+      "badge2": null,
+      "badge2_live": null,
+      "badge2_odds": null,
+      "badge2_rkr": null,
+      "badge2_seen": null,
       "badge2_sodds": null,
       "book_odds_away": 1.52,
       "book_odds_home": 2.5,
@@ -278,9 +279,14 @@
       "rank1": 64,
       "rank2": 58,
       "rank_ratio": 1.103,
+      "retired": false,
       "score": "7-6 4-6 6-4",
       "seed1": null,
       "seed2": null,
+      "sets": [
+        2,
+        1
+      ],
       "sigs1": [
         "alap"
       ],
@@ -296,12 +302,7 @@
       "time_unknown": null,
       "tour": "ATP",
       "tournament": "Stockholm",
-      "winner": 1,
-      "sets": [
-        2,
-        1
-      ],
-      "retired": false
+      "winner": 1
     },
     {
       "badge1": null,
@@ -340,9 +341,14 @@
       "rank1": null,
       "rank2": null,
       "rank_ratio": null,
+      "retired": false,
       "score": "6-3 6-4",
       "seed1": null,
       "seed2": 8,
+      "sets": [
+        2,
+        0
+      ],
       "sigs1": [],
       "sigs2": [],
       "ss1": null,
@@ -356,12 +362,7 @@
       "time_unknown": null,
       "tour": "ATP",
       "tournament": "Stockholm",
-      "winner": 1,
-      "sets": [
-        2,
-        0
-      ],
-      "retired": false
+      "winner": 1
     },
     {
       "badge1": null,
@@ -400,9 +401,14 @@
       "rank1": 25,
       "rank2": 95,
       "rank_ratio": 3.8,
+      "retired": false,
       "score": "6-1 6-4",
       "seed1": 3,
       "seed2": null,
+      "sets": [
+        2,
+        0
+      ],
       "sigs1": [],
       "sigs2": [],
       "ss1": 4,
@@ -416,12 +422,7 @@
       "time_unknown": null,
       "tour": "ATP",
       "tournament": "Stockholm",
-      "winner": 1,
-      "sets": [
-        2,
-        0
-      ],
-      "retired": false
+      "winner": 1
     },
     {
       "badge1": null,
@@ -460,9 +461,14 @@
       "rank1": 10,
       "rank2": 5,
       "rank_ratio": 2.0,
+      "retired": false,
       "score": "2-6 5-7",
       "seed1": null,
       "seed2": null,
+      "sets": [
+        0,
+        2
+      ],
       "sigs1": [],
       "sigs2": [],
       "ss1": 3,
@@ -476,12 +482,7 @@
       "time_unknown": null,
       "tour": "WTA",
       "tournament": "Masters Cup WTA",
-      "winner": 2,
-      "sets": [
-        0,
-        2
-      ],
-      "retired": false
+      "winner": 2
     },
     {
       "badge1": null,
@@ -520,9 +521,14 @@
       "rank1": 4,
       "rank2": 8,
       "rank_ratio": 2.0,
+      "retired": false,
       "score": "3-6 3-6",
       "seed1": null,
       "seed2": null,
+      "sets": [
+        0,
+        2
+      ],
       "sigs1": [],
       "sigs2": [],
       "ss1": 7,
@@ -536,12 +542,7 @@
       "time_unknown": null,
       "tour": "WTA",
       "tournament": "Masters Cup WTA",
-      "winner": 2,
-      "sets": [
-        0,
-        2
-      ],
-      "retired": false
+      "winner": 2
     },
     {
       "badge1": null,
@@ -602,6 +603,5 @@
     }
   ],
   "results_fetched_at": "2026-11-17T15:58:21.354185+00:00",
-  "matched": 9,
   "total": 10
 }

@@ -199,8 +199,15 @@ def save_history_snapshot(analyses):
                 m.setdefault("score", None)
             # A sticky badge mezoket, ha egyszer be voltak irva, nem engedjuk
             # None-ra visszaesni (pl. ha a jelenlegi futasban hianyos az adat).
+            # FONTOS: csak AZONOS sorrendu regi sorbol masolunk.  A
+            # _match_key rendezetlen, tehat a megfordult sor is ide talal —
+            # es a mezonevre masolas ("badge1" -> "badge1") ilyenkor a MASIK
+            # jatekosra tenne a badge-et.  Igy keletkezett 5 hamis badge
+            # 2026-11-07 es 11-10 kozott, a jobb rangsoru jatekoson, ami a
+            # szabaly szerint lehetetlen.  Az apply_sticky_badges mar
+            # kezelte a fordulast, tehat itt nincs mit potolni.
             old_row = prev_rows.get(k)
-            if old_row:
+            if old_row and old_row.get("player1") == m.get("player1"):
                 for f in STICKY_KEEP:
                     if m.get(f) in (None, "", []) and old_row.get(f) not in (None, "", []):
                         m[f] = old_row[f]

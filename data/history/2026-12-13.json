@@ -1,5 +1,6 @@
 {
   "date": "2026-12-13",
+  "matched": 1,
   "matches": [
     {
       "badge1": null,
@@ -38,9 +39,14 @@
       "rank1": 71,
       "rank2": 150,
       "rank_ratio": 2.113,
+      "retired": false,
       "score": "4-0 4-2 3-4 4-2",
       "seed1": null,
       "seed2": null,
+      "sets": [
+        3,
+        1
+      ],
       "sigs1": [],
       "sigs2": [],
       "ss1": 5,
@@ -49,17 +55,12 @@
       "surf_elo1": 1600.1,
       "surf_elo2": 1535.4,
       "surface": "hard",
-      "test_pool": false,
+      "test_pool": true,
       "time": "17:10",
       "time_unknown": null,
       "tour": "ATP",
       "tournament": "Next Gen ATP Finals",
-      "winner": 1,
-      "sets": [
-        3,
-        1
-      ],
-      "retired": false
+      "winner": 1
     },
     {
       "badge1": null,
@@ -111,7 +112,7 @@
       "surf_elo1": 1600.1,
       "surf_elo2": 1663.6,
       "surface": "hard",
-      "test_pool": false,
+      "test_pool": true,
       "time": "19:10",
       "time_unknown": null,
       "tour": "ATP",
@@ -166,7 +167,7 @@
       "surf_elo1": 1535.4,
       "surf_elo2": 1570.2,
       "surface": "hard",
-      "test_pool": false,
+      "test_pool": true,
       "time": "21:10",
       "time_unknown": null,
       "tour": "ATP",
@@ -175,6 +176,5 @@
     }
   ],
   "results_fetched_at": "2026-12-16T02:18:13.269486+00:00",
-  "matched": 1,
   "total": 3
 }
