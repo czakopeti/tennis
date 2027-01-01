@@ -115,10 +115,24 @@ def find_player_in_elo_db(player_name, elo_db, threshold=0.72):
 
     # ── A: "Lastname X." ─────────────────────────────────────────────
     if len(parts) >= 2:
-        last_tok = parts[-1].replace(".", "")
-        if len(last_tok) == 1:
-            initial = _key(last_tok)
-            te_last = _key(" ".join(parts[:-1]))
+        # A forras tobbfele kezdobetu-alakot hasznal:
+        #   "Sramkova R."        -> egy kezdobetu
+        #   "Friedsam A-L."      -> kettos keresztnev kotojellel (Anna-Lena)
+        #   "Bhamidipaty S. R."  -> ket kulon kezdobetu
+        # A regi kod CSAK az elsot ismerte fel (len(last_tok) == 1), ezert a
+        # masik ketto NEMAAN kiesett: a jatekos "Elo N/A"-t kapott, a meccs
+        # pedig kiszurkult a listarol. Itt osszegyujtjuk a nev VEGEN allo
+        # kezdobetu-tokeneket, es az ELSO betut hasznaljuk.
+        n_init = 0
+        for tok in reversed(parts):
+            if re.match(r"^[A-Za-z](?:[.\-][A-Za-z]?)*\.?$", tok) and len(tok) <= 4:
+                n_init += 1
+            else:
+                break
+        if n_init and n_init < len(parts):
+            first_init_tok = parts[len(parts) - n_init]
+            initial = _key(first_init_tok)[:1]
+            te_last = _key(" ".join(parts[:len(parts) - n_init]))
             fuzzy_hit, fuzzy_score = None, 0.0
             for canonical, data in elo_db.items():
                 cparts = canonical.split()

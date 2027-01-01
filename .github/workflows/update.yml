@@ -70,8 +70,10 @@ jobs:
       # lista akkor is frissuljon), de a logban azonnal latszik, ha egy
       # bejegyzes elromlott — ez a CSENDES hibak elleni halo.
       # Blokkolova tenni: toroljuk a continue-on-error sort.
-      - name: Torna-terkep teszt
-        run: python tests/test_tournament_map.py
+      - name: Tesztek (torna-terkep + nevegyeztetes)
+        run: |
+          python tests/test_tournament_map.py
+          python tests/test_name_matching.py
         continue-on-error: true
 
       - name: Eves CPI frissites
