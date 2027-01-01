@@ -20,3 +20,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Szonda
         run: python tools/probe_source.py ${{ github.event.inputs.urls }}
+
+      - name: Slug-lista es kulcsszo-ellenorzes
+        if: github.event.inputs.urls == ${{ "" }}
+        run: python tools/probe_slugs.py
