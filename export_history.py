@@ -32,7 +32,7 @@ COLS = [
     "p1", "p2", "rk1", "rk2", "rkr", "test",
     "celo1", "helo1", "celo2", "helo2", "selo1", "selo2", "sdelta",
     "ss1", "ss2", "prob1", "fair1", "fair2",
-    "book1", "book2", "edge1", "edge2",
+    "book1", "book2", "book1max", "book2max", "edge1", "edge2",
     "sig1", "sig2",
     # ── Sticky badge ─────────────────────────────────────────────────
     # badge1/2   : a valaha megszolalt legerosebb badge (szuper|alap)
@@ -115,6 +115,10 @@ def collect(days=None, include_pending=False):
                 "fair2": _n(m.get("odds2"), 2),
                 "book1": _n(m.get("book_odds_home"), 2),
                 "book2": _n(m.get("book_odds_away"), 2),
+                # 2027-01-01 ota: a BetExplorer legjobb elerheto ara.
+                # A badge az alap (book1/book2) aron szolal meg.
+                "book1max": _n(m.get("book_odds_home_max"), 2),
+                "book2max": _n(m.get("book_odds_away_max"), 2),
                 "edge1": _n(m.get("edge1"), 4),
                 "edge2": _n(m.get("edge2"), 4),
                 "sig1":  "|".join(m.get("sigs1") or []),

@@ -21,6 +21,10 @@ SNAP_FIELDS = [
     "c_elo1", "h_elo1", "c_elo2", "h_elo2",
     "surf_elo1", "surf_elo2", "surf_delta", "ss1", "ss2",
     "prob1", "odds1", "odds2", "book_odds_home", "book_odds_away",
+    # A BetExplorer ket arat ad: data-odd (alap, ezzel szolal meg a badge) es
+    # data-odd-max (legjobb elerheto). Mindketto rogzul, hogy a 2027-01-01-i
+    # forrasvaltas hatasa kesobb visszameheto legyen.
+    "book_odds_home_max", "book_odds_away_max", "tournament_slug",
     "edge1", "edge2", "sigs1", "sigs2", "court_cpi", "elo_found", "error",
     # ── Sticky badge: egyszer megszolal, utana nem tunik el ──────────
     # A *_odds / *_sodds a badge MEGSZOLALASAKORI bukmekeri odds — ez a
