@@ -1,0 +1,22 @@
+name: Forras szonda
+
+# Kezi inditas. A napi pipeline-t NEM erinti — csak felderitest vegez,
+# semmit nem ir a repoba.
+on:
+  workflow_dispatch:
+    inputs:
+      urls:
+        description: 'Szokozzel elvalasztott URL-ek (ures = beepitett lista)'
+        default: ''
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements.txt
+      - name: Szonda
+        run: python tools/probe_source.py ${{ github.event.inputs.urls }}
